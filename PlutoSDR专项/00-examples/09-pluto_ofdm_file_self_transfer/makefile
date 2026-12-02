@@ -29,6 +29,17 @@ run: clean build
 	@echo "------------------------------------------------"
 	@sshpass -p '$(SSH_PASS)' ssh $(SSH_OPTS) -t $(PLUTO) "chmod +x ~/$(TARGET); ./$(TARGET) $(RUN_ARGS)"
 
+tx: clean build
+	@sshpass -p '$(SSH_PASS)' scp -O $(SSH_OPTS) $(TARGET) $(PLUTO):~/
+	@sshpass -p '$(SSH_PASS)' scp -O $(SSH_OPTS) doc/01-simulation/$(IN_FILE) $(PLUTO):~/$(IN_FILE)
+	@echo "------------------------------------------------"
+	@sshpass -p '$(SSH_PASS)' ssh $(SSH_OPTS) -t $(PLUTO) "chmod +x ~/$(TARGET); ./$(TARGET) -T $(RUN_ARGS)"
+
+rx: clean build
+	@sshpass -p '$(SSH_PASS)' scp -O $(SSH_OPTS) $(TARGET) $(PLUTO):~/
+	@echo "------------------------------------------------"
+	@sshpass -p '$(SSH_PASS)' ssh $(SSH_OPTS) -t $(PLUTO) "chmod +x ~/$(TARGET); ./$(TARGET) -R $(RUN_ARGS)"
+
 # 5. 宿主机仿真（用 doc/01-simulation 里的单文件版验证算法）
 sim:
 	gcc -Wall -O2 -o doc/01-simulation/ofdm_pipeline \
